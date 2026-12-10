@@ -48,6 +48,9 @@ options = GestureRecognizerOptions(
 # Initialize webcam (use 0 for the default webcam)
 CAMERA_ID = 0
 
+JUMP_INTERVAL = 0.583 # 583 milliseconds
+last_jump_time = None  
+
 cap = cv.VideoCapture(CAMERA_ID)
 
 # Create the Gesture Recognizer using the configured options 
@@ -84,8 +87,17 @@ with GestureRecognizer.create_from_options(options) as recognizer:
 
         # Press SPACE when closed fist is detected 
         if gesture == "Closed_Fist":
-            pyautogui.press("space")
 
+            current_time = time.monotonic()
+
+            if (last_jump_time is None or current_time - last_jump_time >= JUMP_INTERVAL):
+                pyautogui.press("space")
+                print(pyautogui.getActiveWindowTitle())
+                last_jump_time = current_time
+
+        else:
+            last_jump_time = None 
+                    
         # Display gesture over the frame
         cv.putText(frame,str(gesture), (20, 40), cv.FONT_HERSHEY_SIMPLEX, 1, (0, 255,0), 2)
 
